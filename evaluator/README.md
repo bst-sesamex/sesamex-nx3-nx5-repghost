@@ -8,14 +8,14 @@ English | [简体中文](./README_cn.md)
 
 | Board | System | Kernel | bstnpu driver |
 |---|---|---|---|
-| Kalos (A1000) | 2.1.0_20261117-001338_371859 | 5.10.59+2.0.0-rt52 | 0.1.5 |
-| Aura (C1200) | V2.1.1_20261210-224245_391612 | 6.1.64-rt17 | 0.2.3 |
+| NX-3000-D008-M | 2.1.0_20261117-001338_371859 | 5.10.59+2.0.0-rt52 | 0.1.5 |
+| NX-5000-D016-M | V2.1.1_20261210-224245_391612 | 6.1.64-rt17 | 0.2.3 |
 
 Each package runs with random inputs and batch size 1. After one warm-up, a monotonic clock on the board measures only `bsnn_run` and `bsnn_wait`. Input copies, explicit memory synchronization and CPU pre- and post-processing are excluded. Each of three rounds averages N calls. The reported latency is the median of the three round means. Equivalent FPS is 1000 divided by latency in milliseconds.
 
 An independent two-call probe sets N to 50 below 15 ms, 20 from 15 to under 80 ms, 8 from 80 to under 300 ms, or 3 at 300 ms and above. Single-package rates use unrounded latency. Split estimates add the reported millisecond values. A separate stability test runs for at least five seconds and counts calls by completion status. Numbered links lead to the reports. Timing does not verify accuracy.
 
-| Model | Packages | NX-3 A1000 (ms / equivalent FPS) | NX-5 C1200 (ms / equivalent FPS) |
+| Model | Packages | NX-3000-D008-M (ms / FPS) | NX-5000-D016-M (ms / FPS) |
 |---|---:|---:|---:|
 | `repghost_0_58x` | 1 | 2.031 / 492.44 ([1](../benchmarks/a1000/repghost_0_58x-a1000/performance.md)) | 1.269 / 787.98 ([1](../benchmarks/c1200/repghost_0_58x-c1200/performance.md)) |
 | `repghost_0_5x` | 1 | 1.941 / 515.30 ([1](../benchmarks/a1000/repghost_0_5x-a1000/performance.md)) | 1.206 / 829.23 ([1](../benchmarks/c1200/repghost_0_5x-c1200/performance.md)) |
@@ -31,7 +31,7 @@ An independent two-call probe sets N to 50 below 15 ms, 20 from 15 to under 80 m
 Install g++ with C++17 support and the libbsnnrt and libbsrpc development files on the board. Start Bash at the repository root and select the target platform.
 
 ```bash
-CHIP=c1200  # Aura: c1200, Kalos: a1000
+CHIP=c1200  # NX-5000-D016-M: c1200, NX-3000-D008-M: a1000
 sh tools/bench/build.sh
 for pkg in model/"$CHIP"/*/; do
     [ -f "$pkg/weights.bin" ] || continue
@@ -42,11 +42,11 @@ done
 
 > The following demo measurements are separate references. Accuracy results are from earlier evaluations. This benchmark measured performance only. The original C++ demo includes input and output memory synchronization.
 
-This document reports Aura C1200 and Kalos A1000 on-board throughput/latency benchmarks (`bsnn_sample_internal`, C++ `libbsnnrt`, Python `pybsnn`) and 200-image held-out Float vs Quant ONNX classification metrics across all **8** RepGhost models compiled with **BSTNNX 8.3.1**.
+This document reports NX-5000-D016-M and NX-3000-D008-M on-board throughput/latency benchmarks (`bsnn_sample_internal`, C++ `libbsnnrt`, Python `pybsnn`) and 200-image held-out Float vs Quant ONNX classification metrics across all **8** RepGhost models compiled with **BSTNNX 8.3.1**.
 
 ## 1. Prerequisites & Usage
 
-- **Board**: Black Sesame Aura (C1200) or Kalos (A1000), `libbsnnrt.so.0.13.0`, `kernel=bstnpu-v0.2.3`, `firmware=master-v8.0.0`
+- **Board**: SesameX NX-5000-D016-M or NX-3000-D008-M, `libbsnnrt.so.0.13.0`, `kernel=bstnpu-v0.2.3`, `firmware=master-v8.0.0`
 - **Compiler**: `bsnn_tools:8.3.1` (`8.3.1-de1720ad`)
 - **Python runtime**: `cd ../runtime/python && python3 pybsnn_demo.py [--all]`
 - **C++ runtime**: `cd ../runtime/cpp && ./run_demo.sh [--all]`
@@ -56,7 +56,7 @@ This document reports Aura C1200 and Kalos A1000 on-board throughput/latency ben
 
 ## 2. Aura C1200 On-Board Performance Benchmarks (`224×224`, BSTNNX 8.3.1)
 
-Conditions: Aura C1200 (`libbsnnrt.so.0.13.0`), default auto engine. C++ timings use `std::chrono::steady_clock` over 10 warmup + 50 timed iterations on `bus.jpg` (`810×1080 → 256×341 → 224×224`); Python `pybsnn` timings use 3 warmup + 10 timed iterations.
+Conditions: NX-5000-D016-M (`libbsnnrt.so.0.13.0`), default auto engine. C++ timings use `std::chrono::steady_clock` over 10 warmup + 50 timed iterations on `bus.jpg` (`810×1080 → 256×341 → 224×224`); Python `pybsnn` timings use 3 warmup + 10 timed iterations.
 
 | Model | `bsnn_sample` Default FPS | `bsnn_sample` `-p 1` FPS (ms) | C++ NPU Mean / Med (ms) | C++ NPU FPS (Mean / Med) | PyBSNN Med (ms / FPS) | Prep / Post (ms) | C++ E2E Mean (ms / FPS) |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -73,7 +73,7 @@ Conditions: Aura C1200 (`libbsnnrt.so.0.13.0`), default auto engine. C++ timings
 
 ## 2b. Kalos A1000 On-Board Performance Benchmarks (`224×224`, BSTNNX 8.3.1)
 
-Conditions: Kalos A1000 (`libbsnnrt.so.0.13.0`), default auto engine. For all 8 models, C++ (`repghost-a1000`) and Python (`pybsnn_demo.py`) produce identical Top-5 outputs on `bus.jpg`.
+Conditions: NX-3000-D008-M (`libbsnnrt.so.0.13.0`), default auto engine. For all 8 models, C++ (`repghost-a1000`) and Python (`pybsnn_demo.py`) produce identical Top-5 outputs on `bus.jpg`.
 
 | Model | Total Mem | `bsnn_sample` Default FPS | `bsnn_sample` `-p 1` FPS | C++ NPU Med (ms) | C++ NPU FPS (Med) | PyBSNN Med (ms / FPS) |
 |---|---:|---:|---:|---:|---:|---:|
@@ -118,7 +118,7 @@ Official ImageNet-1k accuracy on labeled data (separate reference)
 
 ### Kalos A1000 Quant ONNX Metrics (200 Held-Out COCO Images, BSTNNX 8.3.1)
 
-| Model | Stage 301 Cos | A1000 Top-1 Agree (%) | A1000 Top-5 Hit (%) | A1000 Mean Logit Cos |
+| Model | Stage 301 Cos | NX-3000-D008-M Top-1 Agree (%) | NX-3000-D008-M Top-5 Hit (%) | NX-3000-D008-M Mean Logit Cos |
 | --- | :---: | ---: | ---: | ---: |
 | `repghost_0_5x` | 0.8794 | 53.0% | 88.0% | 0.8522 |
 | `repghost_0_58x` | 0.9063 | 58.0% | 89.0% | 0.8837 |
