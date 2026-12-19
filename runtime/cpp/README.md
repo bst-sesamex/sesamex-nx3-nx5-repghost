@@ -20,7 +20,7 @@ Compiled AArch64 binaries are automatically copied to `../prebuild/repghost-c120
 Enter `runtime/cpp`:
 
 ```bash
-# Run default variant (repghost_1_0x, auto-detects C1200 / A1000)
+# Run default variant (repghost_1_0x, auto-detects NX-5000-D16-M / NX-3000-D08-M)
 ./run_demo.sh
 
 # Explicitly specify platform
@@ -34,14 +34,14 @@ Enter `runtime/cpp`:
 Or invoke the binary directly:
 
 ```bash
-# Aura C1200
+# NX-5000-D16-M
 ../prebuild/repghost-c1200 \
   -i ../../test_data/bus.jpg \
   -m ../../model/c1200/repghost_1_11x-c1200 \
   -o ./output/bus_repghost_1_11x_c1200.jpg \
   -w 10 -n 50
 
-# Kalos A1000
+# NX-3000-D08-M
 ../prebuild/repghost-a1000 \
   -i ../../test_data/bus.jpg \
   -m ../../model/a1000/repghost_1_11x-a1000 \

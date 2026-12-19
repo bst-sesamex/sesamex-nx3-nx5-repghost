@@ -4,7 +4,7 @@ English | [简体中文](./README_cn.md)
 
 See [current performance](../README.md) and [the per-package protocol](../evaluator/README.md). The following demo measurements are separate references. Accuracy results are from earlier evaluations. This benchmark measured performance only. The original C++ demo includes input and output memory synchronization.
 
-All **8** compiled Aura C1200 model packages are committed under `model/c1200/<variant>-c1200/` and all **8** compiled Kalos A1000 model packages under `model/a1000/<variant>-a1000/`.
+All **8** compiled NX-5000-D16-M model packages are committed under `model/c1200/<variant>-c1200/` and all **8** compiled NX-3000-D08-M model packages under `model/a1000/<variant>-a1000/`.
 
 ## Default Model
 

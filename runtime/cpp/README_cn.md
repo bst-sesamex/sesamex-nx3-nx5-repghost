@@ -20,7 +20,7 @@
 在板端进入 `runtime/cpp`：
 
 ```bash
-# 运行默认变体（repghost_1_0x，自动识别 C1200 / A1000）
+# 运行默认变体（repghost_1_0x，自动识别 NX-5000-D16-M / NX-3000-D08-M）
 ./run_demo.sh
 
 # 显式指定平台
@@ -34,14 +34,14 @@
 也可直接调用预编译二进制：
 
 ```bash
-# Aura C1200
+# NX-5000-D16-M
 ../prebuild/repghost-c1200 \
   -i ../../test_data/bus.jpg \
   -m ../../model/c1200/repghost_1_11x-c1200 \
   -o ./output/bus_repghost_1_11x_c1200.jpg \
   -w 10 -n 50
 
-# Kalos A1000
+# NX-3000-D08-M
 ../prebuild/repghost-a1000 \
   -i ../../test_data/bus.jpg \
   -m ../../model/a1000/repghost_1_11x-a1000 \

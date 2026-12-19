@@ -8,14 +8,14 @@
 
 | 板卡 | 系统 | 内核 | bstnpu 驱动 |
 |---|---|---|---|
-| Kalos (A1000) | 2.1.0_20261117-001338_371859 | 5.10.59+2.0.0-rt52 | 0.1.5 |
-| Aura (C1200) | V2.1.1_20261210-224245_391612 | 6.1.64-rt17 | 0.2.3 |
+| NX-3000-D08-M | 2.1.0_20261117-001338_371859 | 5.10.59+2.0.0-rt52 | 0.1.5 |
+| NX-5000-D16-M | V2.1.1_20261210-224245_391612 | 6.1.64-rt17 | 0.2.3 |
 
 每个模型包使用随机输入，batch 为 1。首次预热后，在板端用单调时钟仅测量 `bsnn_run` 和 `bsnn_wait`，不计输入复制、显式内存同步及 CPU 前后处理。每轮执行 N 次并计算平均时延，取 3 轮平均时延的中位数。折算 FPS 为 1000 除以时延（毫秒）。
 
 先独立探测两次调用的平均时延。低于 15 ms、15 至不足 80 ms、80 至不足 300 ms、300 ms 及以上分别使用 50、20、8、3 次。单包折算速率由工具使用未舍入时延计算。多包使用各段报告中的毫秒值相加。稳定性测试另行连续运行至少 5 秒，按执行状态统计调用次数。数字链接指向逐包报告。本次测试不验证精度。
 
-| 模型 | 包数 | NX-3 A1000（ms / 折算 FPS） | NX-5 C1200（ms / 折算 FPS） |
+| 模型 | 包数 | NX-3000-D08-M (ms / FPS) | NX-5000-D16-M (ms / FPS) |
 |---|---:|---:|---:|
 | `repghost_0_58x` | 1 | 2.031 / 492.44 ([1](../benchmarks/a1000/repghost_0_58x-a1000/performance.md)) | 1.269 / 787.98 ([1](../benchmarks/c1200/repghost_0_58x-c1200/performance.md)) |
 | `repghost_0_5x` | 1 | 1.941 / 515.30 ([1](../benchmarks/a1000/repghost_0_5x-a1000/performance.md)) | 1.206 / 829.23 ([1](../benchmarks/c1200/repghost_0_5x-c1200/performance.md)) |
@@ -31,7 +31,7 @@
 在目标板安装 g++（C++17）、libbsnnrt 和 libbsrpc 开发文件。从仓库根目录在 Bash 中执行，按板卡选择一个平台。
 
 ```bash
-CHIP=c1200  # Aura: c1200, Kalos: a1000
+CHIP=c1200  # NX-5000-D16-M: c1200, NX-3000-D08-M: a1000
 sh tools/bench/build.sh
 for pkg in model/"$CHIP"/*/; do
     [ -f "$pkg/weights.bin" ] || continue
@@ -42,11 +42,11 @@ done
 
 > 以下运行示例和历史测量仅作单独参考。精度数据沿用此前的评测结果，本轮仅测试性能。原 C++ 示例计入输入与输出内存同步。
 
-本文档记录全部 **8** 个 RepGhost 分类模型（由 **BSTNNX 8.3.1** 量化编译）在 Aura C1200 与 Kalos A1000 板端的实测吞吐/延迟（`bsnn_sample_internal`、C++ `libbsnnrt`、Python `pybsnn`）以及 200 张留出图像上的浮点 vs 量化 ONNX 精度对比。
+本文档记录全部 **8** 个 RepGhost 分类模型（由 **BSTNNX 8.3.1** 量化编译）在 NX-5000-D16-M 与 NX-3000-D08-M 板端的实测吞吐/延迟（`bsnn_sample_internal`、C++ `libbsnnrt`、Python `pybsnn`）以及 200 张留出图像上的浮点 vs 量化 ONNX 精度对比。
 
 ## 1. 评测前提与使用方法
 
-- **测试平台**：Black Sesame Aura（C1200）与 Kalos（A1000），`libbsnnrt.so.0.13.0`，`kernel=bstnpu-v0.2.3`，`firmware=master-v8.0.0`
+- **测试平台**：SesameX NX-5000-D16-M 与 NX-3000-D08-M，`libbsnnrt.so.0.13.0`，`kernel=bstnpu-v0.2.3`，`firmware=master-v8.0.0`
 - **编译器**：`bsnn_tools:8.3.1`（`8.3.1-de1720ad`）
 - **Python 推理**：`cd ../runtime/python && python3 pybsnn_demo.py [--all]`
 - **C++ 推理**：`cd ../runtime/cpp && ./run_demo.sh [--all]`
@@ -56,7 +56,7 @@ done
 
 ## 2. Aura C1200 板端性能 Benchmark（`224×224`，BSTNNX 8.3.1）
 
-测试条件：Aura C1200（`libbsnnrt.so.0.13.0`），默认 auto 引擎；C++ 耗时基于 `std::chrono::steady_clock` 预热 10 帧 + 连续 50 帧统计（输入 `bus.jpg`，`810×1080 → 256×341 → 224×224`）；Python `pybsnn` 耗时基于预热 3 帧 + 连续 10 帧中位数。
+测试条件：NX-5000-D16-M（`libbsnnrt.so.0.13.0`），默认 auto 引擎；C++ 耗时基于 `std::chrono::steady_clock` 预热 10 帧 + 连续 50 帧统计（输入 `bus.jpg`，`810×1080 → 256×341 → 224×224`）；Python `pybsnn` 耗时基于预热 3 帧 + 连续 10 帧中位数。
 
 | 模型 | `bsnn_sample` 默认 FPS | `bsnn_sample` `-p 1` FPS (ms) | C++ NPU 均值 / 中位数 (ms) | C++ NPU FPS（均值 / 中位数） | PyBSNN 中位数 (ms / FPS) | 预处理 / 后处理 (ms) | C++ 端到端均值 (ms / FPS) |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -73,7 +73,7 @@ done
 
 ## 2b. Kalos A1000 板端性能 Benchmark（`224×224`，BSTNNX 8.3.1）
 
-测试条件：Kalos A1000（`libbsnnrt.so.0.13.0`），默认 auto 引擎。在 `bus.jpg` 上，全部 8 个模型的 C++（`repghost-a1000`）与 Python（`pybsnn_demo.py`）Top-5 结果完全一致。
+测试条件：NX-3000-D08-M（`libbsnnrt.so.0.13.0`），默认 auto 引擎。在 `bus.jpg` 上，全部 8 个模型的 C++（`repghost-a1000`）与 Python（`pybsnn_demo.py`）Top-5 结果完全一致。
 
 | 模型 | 总显存 | `bsnn_sample` 默认 FPS | `bsnn_sample` `-p 1` FPS | C++ NPU 中位数 (ms) | C++ NPU FPS（中位数） | PyBSNN 中位数 (ms / FPS) |
 |---|---:|---:|---:|---:|---:|---:|
@@ -118,7 +118,7 @@ done
 
 ### Kalos A1000 量化 ONNX 精度指标（200 张留出 COCO 图像，BSTNNX 8.3.1）
 
-| 模型 | Stage 301 余弦 | A1000 Top-1 一致率 | A1000 Top-5 命中率 | A1000 Logit 平均余弦 |
+| 模型 | Stage 301 余弦 | NX-3000-D08-M Top-1 一致率 | NX-3000-D08-M Top-5 命中率 | NX-3000-D08-M Logit 平均余弦 |
 | --- | :---: | ---: | ---: | ---: |
 | `repghost_0_5x` | 0.8794 | 53.0% | 88.0% | 0.8522 |
 | `repghost_0_58x` | 0.9063 | 58.0% | 89.0% | 0.8837 |
